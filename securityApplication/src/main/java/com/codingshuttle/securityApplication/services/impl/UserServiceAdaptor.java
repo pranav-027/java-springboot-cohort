@@ -30,4 +30,12 @@ public class UserServiceAdaptor implements UserDetailsService {
                 .orElseThrow(() -> new UsernameNotFoundException("User not found with id: " + userId));
     }
 
+    public User getUserByEmail(@NonNull String email) {
+        return userRepository.findByEmail(email).orElse(null);
+    }
+
+    public User saveUser(@NonNull User user) {
+        return userRepository.save(user);
+    }
+
 }

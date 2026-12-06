@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>OAuth login complete</title>
+</head>
+<body>
+<h1>OAuth login complete</h1>
+<p id="status">Checking for an access token...</p>
+
+<script>
+    const url = new URL(window.location.href);
+    const token = url.searchParams.get("token");
+    const status = document.getElementById("status");
+
+    if (token) {
+        sessionStorage.setItem("accessToken", token);
+        url.searchParams.delete("token");
+        window.history.replaceState({}, document.title, url);
+        status.textContent = "Access token received and saved in session storage.";
+    } else {
+        status.textContent = "No access token was found in the URL.";
+    }
+
+    window.apiFetch = (resource, options = {}) => {
+        const headers = new Headers(options.headers || {});
+        const savedToken = sessionStorage.getItem("accessToken");
+        if (savedToken) {
+            headers.set("Authorization", `Bearer ${savedToken}`);
+        }
+        return fetch(resource, { ...options, headers });
+    };
+</script>
+</body>
+</html>

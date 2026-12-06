@@ -1,7 +1,10 @@
 package com.codingshuttle.securityApplication.entities;
 
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
 import org.jspecify.annotations.NonNull;
@@ -15,7 +18,9 @@ import java.util.List;
 @Getter
 @Setter
 @Entity
-@ToString
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
 public class User implements UserDetails {
 
     @Id
@@ -48,5 +53,14 @@ public class User implements UserDetails {
     }
 
     // TODO: Add roles
+
+    @Override
+    public String toString() {
+        return "User{" +
+                "id=" + id +
+                ", email='" + email + '\'' +
+                ", name='" + name + '\'' +
+                '}';
+    }
 
 }

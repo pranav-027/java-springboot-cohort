@@ -2,6 +2,7 @@ package com.codingshuttle.securityApplication.services.impl;
 
 import com.codingshuttle.securityApplication.entities.User;
 import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
@@ -47,8 +48,12 @@ public class JwtService {
                 .build().parseSignedClaims(token)
                 .getPayload();
 
-        return claims.getSubject() != null ? Long.valueOf(claims.getSubject()) : null;
+        if (claims.getSubject() == null || claims.get("email", String.class) == null) {
+            throw new JwtException("Invalid access token");
+        }
+        return Long.valueOf(claims.getSubject());
     }
+
 
     public String getEmailFromToken(String token) {
         Claims claims = Jwts.parser()

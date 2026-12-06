@@ -27,17 +27,17 @@ public class SessionsService {
         Sessions session = new Sessions();
         session.setUserId(userId);
         session.setToken(token);
-        log.info("Saving new session for userId {} with token {}", userId, token);
+        log.info("Saving new session for userId {}", userId);
         return sessionsRepository.save(session);
     }
 
     public boolean isSessionValid(Long userId, String token) {
         Sessions sessions = sessionsRepository.findByUserId(userId);
         if (sessions != null && sessions.getToken().equals(token)) {
-            log.info("Session is valid for userId {} with token {}", userId, token);
+            log.info("Session is valid for userId {}", userId);
             return true;
         }
-        log.info("Session is invalid for userId {} with token {}", userId, token);
+        log.info("Session is invalid for userId {}", userId);
         return false;
     }
 

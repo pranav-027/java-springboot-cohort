@@ -68,11 +68,12 @@ public class AuthService {
 
     public LoginResponse refreshToken(String refreshToken) {
         Long userId = jwtService.getUserIdFromToken(refreshToken);
+        if (userId == null || !sessionsService.isSessionValid(userId, refreshToken)) {
+            throw new BadCredentialsException("Invalid refresh token session");
+        }
         User user = userRepository.findById(userId).orElseThrow(() -> new BadCredentialsException("User not found"));
 
         String newAccessToken = jwtService.generateAccessToken(user);
-
-        sessionsService.saveSession(user.getId(), refreshToken);
 
         return LoginResponse.builder()
                 .id(user.getId())
