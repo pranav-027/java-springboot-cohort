@@ -64,7 +64,7 @@ public class Oauth2SuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
 
         String accessToken = jwtService.generateAccessToken(user);
         String refreshToken = jwtService.generateRefreshToken(user);
-        sessionsService.saveSession(user.getId(), refreshToken);
+        sessionsService.saveSession(user, refreshToken);
 
         Cookie refreshTokenCookie = new Cookie("refreshToken", refreshToken);
 //        refreshTokenCookie.setHttpOnly(true); prod only

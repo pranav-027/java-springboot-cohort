@@ -12,6 +12,7 @@ import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.jwt.JwtException;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -57,7 +58,7 @@ public class AuthService {
         String accessToken = jwtService.generateAccessToken(user);
         String refreshToken = jwtService.generateRefreshToken(user);
 
-        sessionsService.saveSession(user.getId(), refreshToken);
+        sessionsService.saveSession(user, refreshToken);
 
         return LoginResponse.builder()
                 .id(user.getId())
@@ -67,10 +68,10 @@ public class AuthService {
     }
 
     public LoginResponse refreshToken(String refreshToken) {
+
+        sessionsService.validateSession(refreshToken);
+
         Long userId = jwtService.getUserIdFromToken(refreshToken);
-        if (userId == null || !sessionsService.isSessionValid(userId, refreshToken)) {
-            throw new BadCredentialsException("Invalid refresh token session");
-        }
         User user = userRepository.findById(userId).orElseThrow(() -> new BadCredentialsException("User not found"));
 
         String newAccessToken = jwtService.generateAccessToken(user);

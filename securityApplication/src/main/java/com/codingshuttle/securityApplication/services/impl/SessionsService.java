@@ -1,44 +1,57 @@
 package com.codingshuttle.securityApplication.services.impl;
 
 import com.codingshuttle.securityApplication.entities.Sessions;
+import com.codingshuttle.securityApplication.entities.User;
 import com.codingshuttle.securityApplication.repository.SessionsRepository;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.web.authentication.session.SessionAuthenticationException;
 import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+import java.util.Comparator;
+import java.util.List;
 
 @Service
 @Slf4j
 public class SessionsService {
 
+    @Value("${user.session.limit}")
+    private int SESSION_LIMIT;
+
     private final SessionsRepository sessionsRepository;
 
-    public SessionsService(SessionsRepository sessionsRepository) {
+    public SessionsService(SessionsRepository sessionsRepository, UserServiceAdaptor userService) {
         this.sessionsRepository = sessionsRepository;
     }
 
-    public Sessions saveSession(Long userId, String token) {
+    public void saveSession(User user, String token) {
 
-        if (sessionsRepository.existsByUserId(userId)) {
-            // Handle the case where a session already exists for the user
-            // For example, you might want to delete the existing session or update it
-            log.info("Session already exists for userId {}. Deleting existing session.", userId);
-            sessionsRepository.deleteById(userId);
+        List<Sessions> userSessions = sessionsRepository.findByUser(user);
+
+        if (userSessions.size() == SESSION_LIMIT) {
+            log.info("User {} has reached the session limit. Deleting the oldest session.", user.getId());
+            Sessions oldestSession = userSessions.stream()
+                    .min(Comparator.comparing(Sessions::getLastUsedAt))
+                    .orElseThrow(() -> new RuntimeException("No sessions found for user " + user.getId()));
+            sessionsRepository.delete(oldestSession);
         }
 
-        Sessions session = new Sessions();
-        session.setUserId(userId);
-        session.setToken(token);
-        log.info("Saving new session for userId {}", userId);
-        return sessionsRepository.save(session);
+        Sessions session = Sessions.builder()
+                .user(user)
+                .token(token)
+                .build();
+        sessionsRepository.save(session);
     }
 
-    public boolean isSessionValid(Long userId, String token) {
-        Sessions sessions = sessionsRepository.findByUserId(userId);
-        if (sessions != null && sessions.getToken().equals(token)) {
-            log.info("Session is valid for userId {}", userId);
-            return true;
-        }
-        log.info("Session is invalid for userId {}", userId);
-        return false;
+    public void validateSession(String token) {
+        Sessions sessions = sessionsRepository.findByToken(token).orElseThrow(
+                () -> new SessionAuthenticationException("Session not found for token: " + token)
+        );
+
+        sessions.setLastUsedAt(LocalDateTime.now());
+        sessionsRepository.save(sessions);
     }
+
 
 }
