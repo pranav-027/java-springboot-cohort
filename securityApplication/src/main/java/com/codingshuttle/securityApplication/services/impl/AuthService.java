@@ -1,5 +1,6 @@
 package com.codingshuttle.securityApplication.services.impl;
 
+import com.codingshuttle.securityApplication.Role;
 import com.codingshuttle.securityApplication.dtos.LoginDto;
 import com.codingshuttle.securityApplication.dtos.LoginResponse;
 import com.codingshuttle.securityApplication.dtos.SignUpDto;
@@ -14,6 +15,8 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jwt.JwtException;
 import org.springframework.stereotype.Service;
+
+import java.util.Set;
 
 @Service
 public class AuthService {
@@ -49,11 +52,19 @@ public class AuthService {
     }
 
     public LoginResponse login(LoginDto request) {
-        Authentication authentication = authenticationManager.authenticate(UsernamePasswordAuthenticationToken.unauthenticated(request.getEmail(), request.getPassword()));
+        Authentication authentication = authenticationManager
+                .authenticate(
+                        UsernamePasswordAuthenticationToken.unauthenticated(
+                                request.getEmail(), request.getPassword()
+                        )
+                );
+
         User user = (User) authentication.getPrincipal();
+
         if (!authentication.isAuthenticated() && user == null) {
             throw new BadCredentialsException("Invalid email or password");
         }
+
         assert user != null;
         String accessToken = jwtService.generateAccessToken(user);
         String refreshToken = jwtService.generateRefreshToken(user);
@@ -81,5 +92,17 @@ public class AuthService {
                 .accessToken(newAccessToken)
                 .refreshToken(refreshToken)
                 .build();
+    }
+
+    public void logout(String refreshToken) {
+        sessionsService.deleteSession(refreshToken);
+
+    }
+
+    public void logoutAll(String refreshToken) {
+        Long userId = jwtService.getUserIdFromToken(refreshToken);
+        User user = userRepository.findById(userId).orElseThrow(() -> new BadCredentialsException("User not found"));
+
+        sessionsService.deleteAllSessionsForUser(user);
     }
 }

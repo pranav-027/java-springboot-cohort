@@ -1,10 +1,14 @@
 package com.codingshuttle.securityApplication.dtos;
 
+import com.codingshuttle.securityApplication.Role;
 import lombok.Data;
+
+import java.util.Set;
 
 @Data
 public class SignUpDto {
     private String name;
     private String email;
     private String password;
+    private Set<Role> roles;
 }

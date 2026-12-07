@@ -1,5 +1,6 @@
 package com.codingshuttle.securityApplication.config.security;
 
+import com.codingshuttle.securityApplication.Role;
 import com.codingshuttle.securityApplication.entities.User;
 import com.codingshuttle.securityApplication.services.impl.JwtService;
 import com.codingshuttle.securityApplication.services.impl.SessionsService;
@@ -17,6 +18,7 @@ import org.springframework.stereotype.Component;
 import java.io.IOException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.util.Set;
 
 @Slf4j
 @Component
@@ -56,6 +58,7 @@ public class Oauth2SuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
            User newUser = User.builder()
                     .email(email)
                     .name(oAuth2User.getAttribute("name"))
+                    .roles(Set.of(Role.USER))
                     .build();
 
             user = userService.saveUser(newUser);

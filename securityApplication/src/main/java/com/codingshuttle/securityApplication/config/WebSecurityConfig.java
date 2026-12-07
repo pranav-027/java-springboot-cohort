@@ -5,21 +5,22 @@ import com.codingshuttle.securityApplication.filters.JwtAuthFilter;
 import com.codingshuttle.securityApplication.filters.LoggingFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.config.annotation.web.configurers.oauth2.client.OAuth2LoginConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.core.userdetails.User;
-import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+
+import static com.codingshuttle.securityApplication.Role.ADMIN;
+import static com.codingshuttle.securityApplication.Role.CREATOR;
 
 @Configuration
 @EnableWebSecurity
@@ -28,6 +29,10 @@ public class WebSecurityConfig {
     private final JwtAuthFilter jwtAuthFilter;
     private final LoggingFilter loggingFilter;
     private final Oauth2SuccessHandler oauth2SuccessHandler;
+
+    private static final String[] PUBLIC_URLS = {
+            "/error", "/auth/**", "/home.html"
+    };
 
     public WebSecurityConfig(JwtAuthFilter jwtAuthFilter, LoggingFilter loggingFilter, Oauth2SuccessHandler oauth2SuccessHandler) {
         this.jwtAuthFilter = jwtAuthFilter;
@@ -43,19 +48,22 @@ public class WebSecurityConfig {
         return http
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
                 .addFilterBefore(loggingFilter, JwtAuthFilter.class)
-                .oauth2Login(
-                        oauth2Config ->
-                                oauth2Config.failureUrl("/login?error=true")
-                                        .successHandler(oauth2SuccessHandler)
-                )
+                .oauth2Login(oauth2Config -> oauth2Config.failureUrl("/login?error=true").successHandler(oauth2SuccessHandler))
                 .authorizeHttpRequests(
                         auth -> auth
-                                .requestMatchers("/posts", "/error", "/auth/**", "/home.html").permitAll()
-//                                .requestMatchers("/posts/**").hasAnyRole("ADMIN","USER")
-                        .anyRequest().authenticated())
+                                .requestMatchers(PUBLIC_URLS).permitAll()
+                                .requestMatchers(HttpMethod.GET, "/posts/**").permitAll()
+                                .requestMatchers(HttpMethod.POST, "/posts/**").hasAnyRole(ADMIN.name(), CREATOR.name())
+                                .requestMatchers(HttpMethod.PUT, "/posts/**").hasAnyRole(ADMIN.name(), CREATOR.name())
+                                .requestMatchers(HttpMethod.DELETE, "/posts/**").hasAnyRole(ADMIN.name(), CREATOR.name())
+                                .anyRequest().authenticated())
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(session -> session.
                         sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .exceptionHandling(ex -> ex.defaultAuthenticationEntryPointFor(
+                        new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED),
+                        PathPatternRequestMatcher.withDefaults().matcher("/posts/**")
+                ))
 //                .formLogin(Customizer.withDefaults())
                 .build();
     }

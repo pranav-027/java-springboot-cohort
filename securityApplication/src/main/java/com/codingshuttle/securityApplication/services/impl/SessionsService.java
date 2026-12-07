@@ -41,6 +41,7 @@ public class SessionsService {
                 .user(user)
                 .token(token)
                 .build();
+
         sessionsRepository.save(session);
     }
 
@@ -54,4 +55,15 @@ public class SessionsService {
     }
 
 
+    public void deleteSession(String refreshToken) {
+        Sessions sessions = sessionsRepository.findByToken(refreshToken).orElseThrow(
+                () -> new SessionAuthenticationException("Session not found for token: " + refreshToken)
+        );
+        sessionsRepository.delete(sessions);
+    }
+
+    public void deleteAllSessionsForUser(User user) {
+        List<Sessions> userSessions = sessionsRepository.findByUser(user);
+        sessionsRepository.deleteAll(userSessions);
+    }
 }

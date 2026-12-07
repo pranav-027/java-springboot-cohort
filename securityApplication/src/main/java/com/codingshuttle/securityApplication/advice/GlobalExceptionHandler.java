@@ -6,6 +6,7 @@ import com.codingshuttle.securityApplication.exceptions.ResourceNotFoundExceptio
 import io.jsonwebtoken.JwtException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -39,6 +40,15 @@ public class GlobalExceptionHandler {
 				.error(List.of(ex.getCause() != null ? ex.getCause().getMessage() : ex.getMessage()))
 				.build();
 		return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(apiError);
+	}
+
+	@ExceptionHandler(AccessDeniedException.class)
+	public ResponseEntity<ApiError> handleAccessDeniedException(AccessDeniedException ex) {
+		ApiError apiError = ApiError.builder()
+				.statusCode(HttpStatus.FORBIDDEN)
+				.error(List.of(ex.getCause() != null ? ex.getCause().getMessage() : ex.getMessage()))
+				.build();
+		return ResponseEntity.status(HttpStatus.FORBIDDEN).body(apiError);
 	}
 
 }
