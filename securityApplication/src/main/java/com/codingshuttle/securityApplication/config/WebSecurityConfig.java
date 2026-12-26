@@ -1,6 +1,7 @@
 package com.codingshuttle.securityApplication.config;
 
 import com.codingshuttle.securityApplication.config.security.Oauth2SuccessHandler;
+import com.codingshuttle.securityApplication.enums.Permission;
 import com.codingshuttle.securityApplication.filters.JwtAuthFilter;
 import com.codingshuttle.securityApplication.filters.LoggingFilter;
 import org.springframework.context.annotation.Bean;
@@ -19,8 +20,8 @@ import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 
-import static com.codingshuttle.securityApplication.Role.ADMIN;
-import static com.codingshuttle.securityApplication.Role.CREATOR;
+import static com.codingshuttle.securityApplication.enums.Role.ADMIN;
+import static com.codingshuttle.securityApplication.enums.Role.CREATOR;
 
 @Configuration
 @EnableWebSecurity
@@ -52,10 +53,11 @@ public class WebSecurityConfig {
                 .authorizeHttpRequests(
                         auth -> auth
                                 .requestMatchers(PUBLIC_URLS).permitAll()
+                                .requestMatchers("/admin/**").hasAnyAuthority(ADMIN.name())
                                 .requestMatchers(HttpMethod.GET, "/posts/**").permitAll()
-                                .requestMatchers(HttpMethod.POST, "/posts/**").hasAnyRole(ADMIN.name(), CREATOR.name())
-                                .requestMatchers(HttpMethod.PUT, "/posts/**").hasAnyRole(ADMIN.name(), CREATOR.name())
-                                .requestMatchers(HttpMethod.DELETE, "/posts/**").hasAnyRole(ADMIN.name(), CREATOR.name())
+                                .requestMatchers(HttpMethod.POST, "/posts/**").hasAnyAuthority(ADMIN.name(), Permission.POST_CREATE.name())
+                                .requestMatchers(HttpMethod.PUT, "/posts/**").hasAnyAuthority(ADMIN.name(), Permission.POST_UPDATE.name())
+                                .requestMatchers(HttpMethod.DELETE, "/posts/**").hasAnyAuthority(ADMIN.name(), Permission.POST_DELETE.name())
                                 .anyRequest().authenticated())
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(session -> session.
@@ -63,6 +65,9 @@ public class WebSecurityConfig {
                 .exceptionHandling(ex -> ex.defaultAuthenticationEntryPointFor(
                         new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED),
                         PathPatternRequestMatcher.withDefaults().matcher("/posts/**")
+                ).defaultAuthenticationEntryPointFor(
+                        new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED),
+                        PathPatternRequestMatcher.withDefaults().matcher("/admin/**")
                 ))
 //                .formLogin(Customizer.withDefaults())
                 .build();

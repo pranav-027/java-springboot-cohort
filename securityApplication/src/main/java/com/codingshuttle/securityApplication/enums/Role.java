@@ -1,4 +1,4 @@
-package com.codingshuttle.securityApplication;
+package com.codingshuttle.securityApplication.enums;
 
 public enum Role {
 

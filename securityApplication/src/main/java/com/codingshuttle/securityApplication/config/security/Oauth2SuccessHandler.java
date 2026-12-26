@@ -1,6 +1,6 @@
 package com.codingshuttle.securityApplication.config.security;
 
-import com.codingshuttle.securityApplication.Role;
+import com.codingshuttle.securityApplication.enums.Role;
 import com.codingshuttle.securityApplication.entities.User;
 import com.codingshuttle.securityApplication.services.impl.JwtService;
 import com.codingshuttle.securityApplication.services.impl.SessionsService;

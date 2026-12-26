@@ -1,6 +1,5 @@
 package com.codingshuttle.securityApplication.services.impl;
 
-import com.codingshuttle.securityApplication.Role;
 import com.codingshuttle.securityApplication.dtos.LoginDto;
 import com.codingshuttle.securityApplication.dtos.LoginResponse;
 import com.codingshuttle.securityApplication.dtos.SignUpDto;
@@ -13,10 +12,7 @@ import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.oauth2.jwt.JwtException;
 import org.springframework.stereotype.Service;
-
-import java.util.Set;
 
 @Service
 public class AuthService {

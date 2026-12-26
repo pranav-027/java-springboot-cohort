@@ -1,6 +1,6 @@
 package com.codingshuttle.securityApplication.dtos;
 
-import com.codingshuttle.securityApplication.Role;
+import com.codingshuttle.securityApplication.enums.Role;
 import lombok.Data;
 
 import java.util.Set;
