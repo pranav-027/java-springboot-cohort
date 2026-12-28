@@ -41,6 +41,7 @@ public class PostController {
 	}
 
 	@GetMapping("/{postId}")
+	@PreAuthorize("@postSecurity.isOwnerOfPost(#postId) or hasRole('ADMIN')")
 	public ResponseEntity<PostDto> getPostById(@PathVariable Long postId) throws Throwable {
 		return ResponseEntity.ok(postService.getPostById(postId));
 	}

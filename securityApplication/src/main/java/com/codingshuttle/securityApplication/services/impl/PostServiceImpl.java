@@ -13,8 +13,12 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import com.codingshuttle.securityApplication.exceptions.AuthenticationException;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+
+import javax.swing.*;
 
 @Service
 @RequiredArgsConstructor
@@ -37,11 +41,18 @@ public class PostServiceImpl implements PostService {
 	public PostDto createNewPost(PostDto postDto) {
 		PostEntity postEntity = modelMapper.map(postDto, PostEntity.class);
 		postEntity.setId(null); // Ensure the ID is null so that a new entity is created
+
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null || !authentication.isAuthenticated()) {
+            throw new AuthenticationException("User is not authenticated");
+        }
+        User user = (User) authentication.getPrincipal();
+        postEntity.setAuthor(user); // Set the authenticated user as the author of the post
 		return modelMapper.map(postEntityRepository.save(postEntity), PostDto.class);
 	}
 
 	@Override
-	public PostDto getPostById(Long postId) throws Throwable {
+	public PostDto getPostById(Long postId) {
 
 		UsernamePasswordAuthenticationToken authentication = (UsernamePasswordAuthenticationToken) SecurityContextHolder.getContext().getAuthentication();
 		User user  = (User) Objects.requireNonNull(authentication).getPrincipal();
@@ -54,7 +65,7 @@ public class PostServiceImpl implements PostService {
 	}
 
 	@Override
-	public PostDto updatePost(Long postId, PostDto postDto) throws Throwable {
+	public PostDto updatePost(Long postId, PostDto postDto) {
 		PostEntity postEntity = postEntityRepository.findById(postId).orElseThrow(() -> new ResourceNotFoundException("Post not found with id: " + postId));
 		PostEntity updatablePostEntity = modelMapper.map(postDto, PostEntity.class);
 		updatablePostEntity.setId(postEntity.getId());
