@@ -6,6 +6,8 @@ import com.codingshuttle.securityApplication.dtos.PostDto;
 import com.codingshuttle.securityApplication.factory.RestResponseFactory;
 import com.codingshuttle.securityApplication.services.PostService;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.annotation.Secured;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -26,11 +28,13 @@ public class PostController {
 	}
 
 	@GetMapping
+	@Secured("POST_VIEW")
 	public ResponseEntity<List<PostDto>> getAllPosts() {
 		return ResponseEntity.ok(postService.getAllPosts());
 	}
 
 	@PostMapping
+	@PreAuthorize("hasAuthority('POST_CREATE') or hasRole('ADMIN')")
 	public ResponseEntity<PostDto> createNewPost(@RequestBody  PostDto postDto) {
 		System.out.println("Creating new post: " + postDto.getTitle());
 		return RestResponseFactory.buildOkResponse(postService.createNewPost(postDto));
